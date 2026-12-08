@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEO QUEST — 9-р анги</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--paper:#f5f7fb;--ink:#182230;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#e8f4ff,#f6f0ff 55%,#e8fff4);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh;padding:18px}
+.wrap{max-width:760px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 16px}.brand{font-weight:900;letter-spacing:1px;color:var(--navy);font-size:18px}.pill{background:#fff;border-radius:999px;padding:9px 14px;font-weight:800;box-shadow:0 4px 14px #17255412}
+.hero,.panel{background:#fff;border-radius:24px;padding:26px;box-shadow:0 12px 35px #1e293b12}.hero{text-align:center}.emoji{font-size:48px}.hero h1{font-size:clamp(28px,7vw,42px);margin:8px 0;color:var(--navy)}.hero p{color:var(--muted);line-height:1.6}.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0}.tag{background:#eef4ff;color:#244a92;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:700}
+button{border:0;border-radius:14px;padding:14px 20px;font-size:16px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff;box-shadow:0 5px 0 #1747a6;transition:.15s}button:active{transform:translateY(3px);box-shadow:0 2px 0 #1747a6}button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}.meta{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:14px;font-weight:700}.bar{height:9px;background:#e9eef6;border-radius:99px;overflow:hidden;margin:14px 0 22px}.fill{height:100%;width:0;background:linear-gradient(90deg,#24b47e,#4f8cff);transition:width .25s}
+.chapter{display:inline-block;background:#e8f7ef;color:#13724d;padding:7px 11px;border-radius:10px;font-size:13px;font-weight:900}.topic{font-size:13px;color:var(--muted);margin:12px 0 6px}.question{font-size:clamp(20px,5vw,25px);line-height:1.35;font-weight:850;margin:8px 0 20px;color:var(--navy)}
+.answers{display:grid;gap:10px}.answer{width:100%;text-align:left;background:#f5f7fb;color:var(--ink);box-shadow:none;border:2px solid transparent;padding:14px 16px}.answer:hover{border-color:#9bb8f7}.answer.correct{background:#e2f8ec;border-color:#35ae73;color:#125c39}.answer.wrong{background:#ffe8e8;border-color:#ed7272;color:#8b1d1d}
+.feedback{min-height:28px;margin:15px 0 6px;font-weight:800}.nextrow{display:flex;justify-content:flex-end;margin-top:8px}.small{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}.result{text-align:center}.score{font-size:54px;font-weight:950;color:var(--blue);margin:12px}.result h2{color:var(--navy)}.review{text-align:left;margin-top:22px;max-height:300px;overflow:auto}.review div{padding:10px 0;border-bottom:1px solid #edf0f5;font-size:14px}.login-fields{display:grid;gap:12px;max-width:420px;margin:18px auto;text-align:left}.login-fields label{font-size:13px;font-weight:800;color:var(--navy)}.login-fields input{width:100%;padding:13px 14px;border:2px solid #e5eaf2;border-radius:12px;font-size:16px;margin-top:6px}.login-fields input:focus{outline:2px solid #9bb8f7;border-color:#6b91ed}.rankbox{margin-top:24px;text-align:left;background:#f6f8fc;border-radius:18px;padding:16px}.rankrow{display:grid;grid-template-columns:42px 1fr 55px 70px;gap:8px;padding:10px 4px;border-bottom:1px solid #e5eaf2;align-items:center;font-size:14px}.rankrow:last-child{border:0}.rankhead{font-weight:900;color:var(--muted);font-size:11px}.status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}.review b{display:block;margin-bottom:4px}
+@media(max-width:520px){body{padding:10px}.hero,.panel{padding:20px;border-radius:20px}.top{align-items:flex-start}.pill{font-size:13px;padding:8px 10px}.rankrow{grid-template-columns:34px 1fr 45px 55px;font-size:12px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><div class="brand">🧭 GEO QUEST <span style="color:#7c8ba5">/ 9-р анги</span></div><div class="pill">⏱ <span id="clock">10:00</span></div></div>
+
+ <section class="hero" id="start">
+  <div class="emoji">🌍⚡</div><h1>МЭДЛЭГИЙН ЭРЭЛД</h1>
+  <p>Хөдөө аж ахуй, аж үйлдвэр, дэд бүтэц, бүс нутгийн мэдлэгээ сорь!</p>
+  <div class="tags"><span class="tag">25 ахисан асуулт</span><span class="tag">10 минут</span><span class="tag">4 бүлэг</span><span class="tag">Нэгдсэн ранк</span></div>
+  <p><b>Тоглоомын төлөв:</b> <span id="sessionStatus">Багш тоглоомыг эхлүүлэхийг хүлээж байна...</span></p>
+  <div id="studentLogin" class="hidden">
+   <div class="login-fields">
+    <label>Анги, бүлэг<input id="classInput" maxlength="12" placeholder="Жишээ: 9А" autocomplete="off"></label>
+    <label>Өөрийн нэр<input id="nameInput" maxlength="30" placeholder="Нэрээ бичнэ үү" autocomplete="name"></label>
+   </div>
+   <button id="startBtn">НЭВТРЭХ, ТОГЛОХ 🚀</button>
+  </div>
+  <p style="margin:18px 0 0"><button type="button" id="teacherOpenBtn" style="background:#14213d;box-shadow:0 5px 0 #0b1428">👩‍🏫 БАГШИЙН ХЭСЭГ</button></p>
+  <div class="status" id="connectionNote">Багш эхлүүлсний дараа сурагч бүр өөрийн утсаар нэр, ангиа бичиж тоглоно.</div>
+  <div class="small">Амжилт хүсье! Анхаарлаа төвлөрүүлээд эхлээрэй.</div>
+ </section>
+
+ <section class="panel hidden" id="teacherLogin">
+  <h2 style="color:var(--navy);text-align:center">👩‍🏫 Багшийн нэвтрэх хэсэг</h2>
+  <p class="status" style="text-align:center">Нууц кодоо оруулж тоглоомыг эхлүүлэх болон ранк харах боломжтой.</p>
+  <div class="login-fields"><label>Багшийн код<input id="teacherCodeInput" type="password" maxlength="40" placeholder="Нууц код" autocomplete="off"></label></div>
+  <p id="teacherLoginStatus" class="status" role="status"></p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+   <button type="button" id="teacherLoginBtn">НЭВТРЭХ</button>
+   <button type="button" id="teacherBackBtn" style="background:#64748b;box-shadow:0 5px 0 #475569">БУЦАХ</button>
+  </div>
+ </section>
+
+ <section class="panel hidden" id="teacherDashboard">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+   <h2 style="color:var(--navy);margin:0">👩‍🏫 Багшийн удирдлага</h2>
+   <button type="button" id="teacherLogoutBtn" style="background:#64748b;box-shadow:0 5px 0 #475569">ГАРАХ</button>
+  </div>
+  <p class="status" id="teacherSessionStatus">Тоглоомын төлөвийг шалгаж байна...</p>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin:16px 0">
+   <button type="button" id="teacherStartBtn">🚀 ТОГЛООМ ЭХЛҮҮЛЭХ</button>
+   <button type="button" id="teacherStopBtn" style="background:#b45309;box-shadow:0 5px 0 #85400e">⏸ ТОГЛООМ ЗОГСООХ</button>
+  </div>
+  <p class="status">Сурагчид өөрийн утсаар нэвтэрч тоглоно. Тоглоом эхэлсэн үед л нэвтрэх хэсэг нээгдэнэ.</p>
+  <div class="rankbox"><h3>🏆 Сурагчдын нэгдсэн ранк</h3><div id="teacherRankStatus" class="status"></div><div id="teacherLeaderboard"></div>
+   <button type="button" id="teacherRefreshBtn" style="margin-top:16px">🔄 РАНК ШИНЭЧЛЭХ</button>
+  </div>
+ </section>
+
+ <section class="panel hidden" id="game">
+  <div class="meta"><span id="count">Асуулт 1 / 25</span><span id="points">⭐ 0 оноо</span></div>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <span class="chapter" id="chapter"></span><div class="topic" id="topic"></div>
+  <div class="question" id="question"></div><div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div><div class="nextrow"><button id="nextBtn" disabled>Дараагийнх →</button></div>
+ </section>
+
+ <section class="panel result hidden" id="result">
+  <div class="emoji" id="resultEmoji">🏆</div><h2 id="resultTitle">Сайн байна!</h2>
+  <div class="score" id="finalScore">0 / 25</div><p id="resultText"></p>
+  <div class="rankbox"><h3>🏆 Нэгдсэн ангийн ранк</h3><div class="status" id="rankStatus">Оноог хадгалж байна...</div><div id="leaderboard"></div></div>
+  <div class="review" id="review"></div>
+ </section>
+</div>
+<script>
+const questions = [
+["Бүлэг 5. Хөдөө аж ахуй","ХАА ба байгалийн нөхцөл","Хур тунадас бага, ууршилт ихтэй бүсэд тариалан эрхлэхэд ямар арга хамгийн үр дүнтэй вэ?",["Усалгаагүй тариаланг нэмэгдүүлэх","Усны хэмнэлттэй дуслын усалгаа ашиглах","Тариалангийн талбайг голоос холдуулах","Ургац хураалтын хугацааг хойшлуулах"],1],
+["Бүлэг 5. Хөдөө аж ахуй","Мал аж ахуйн эрсдэл","Өвөлжилт хүндэрч болзошгүйг урьдчилан тооцсон малчин ямар арга хэмжээ авбал эрсдэлийг бууруулах вэ?",["Малын тоог ямар ч нөхцөлд өсгөх","Өвс тэжээлийн нөөц бүрдүүлж, бэлчээрээ зохистой ашиглах","Бүх малаа нэг бэлчээрт төвлөрүүлэх","Усны эх үүсвэрийг ашиглахгүй байх"],1],
+["Бүлэг 5. Хөдөө аж ахуй","Эрчимжсэн мал аж ахуй","Бэлчээрийн мал аж ахуйтай харьцуулахад эрчимжсэн аж ахуйн гол ялгаа аль вэ?",["Малын ашиг шимийг тэжээл, байр, маллагааны зохион байгуулалтаар нэмэгдүүлдэг","Мал огт тэжээдэггүй","Зөвхөн байгалийн бэлчээрээс хамаардаг","Малын үүлдэр, эрүүл мэндийг тооцдоггүй"],0],
+["Бүлэг 5. Хөдөө аж ахуй","Газар тариалангийн тогтвортой байдал","Нэг талбайд жил бүр ижил ургамал тарих нь хөрсөнд ямар сөрөг үр дагавартай байж болох вэ?",["Хөрсний шим тэжээл нэг тал руу хэлбийж, хортон нэмэгдэх","Хөрсний үржил шим заавал нэмэгдэх","Усны хэрэглээ бүрэн зогсох","Ургамлын өвчин үгүй болох"],0],
+["Бүлэг 5. Хөдөө аж ахуй","Тариалангийн төрөл","Улирлын хэлбэлзэл ихтэй нөхцөлд хүлэмж ашиглахын гол давуу тал юу вэ?",["Цаг агаарын нөлөөг хэсэгчлэн хянаж, ургалтын хугацааг уртасгах","Тариалалтад ус огт хэрэглэхгүй байх","Хөрс, дулааныг хянах шаардлагагүй болох","Бүх ургамлыг нэг өдөрт хураах"],0],
+["Бүлэг 5. Хөдөө аж ахуй","ХАА-н бүтээмж","Нэг ижил хэмжээний газраас илүү их, чанартай ургац авахад аль хослол илүү нөлөөлөх вэ?",["Үр сорт, хөрсний арчилгаа, усалгааг тохируулах","Талбайг амраахгүйгээр ашиглах","Бордоог хэмжээгүй хэрэглэх","Ургамлын өвчнийг үл тоомсорлох"],0],
+["Бүлэг 6. Аж үйлдвэр","Үйлдвэрийн байршил","Овор ихтэй, тээвэрлэхэд зардал өндөр түүхий эд ашигладаг үйлдвэр хаана байрлах нь ихэвчлэн ашигтай вэ?",["Түүхий эдийн эх үүсвэрт ойр","Зөвхөн аялал жуулчлалын төвд","Хэрэглэгчгүй алслагдсан газарт","Зөвхөн хүн ам хамгийн цөөн газарт"],0],
+["Бүлэг 6. Аж үйлдвэр","Олборлох ба боловсруулах үйлдвэр","Зэсийн хүдэр олборлосны дараа баяжуулж, бүтээгдэхүүн гаргах үйл явц аль салбарт хамаарах вэ?",["Зөвхөн үйлчилгээ","Боловсруулах үйлдвэрлэл","Газар тариалан","Зам тээвэр"],1],
+["Бүлэг 6. Аж үйлдвэр","Нэмүү өртөг","Ноолуурыг түүхийгээр нь экспортлохоос илүү утас, сүлжмэл бүтээгдэхүүн болгон үйлдвэрлэхийн давуу тал юу вэ?",["Дотоодод нэмүү өртөг, ажлын байр бий болгох боломж нэмэгдэнэ","Түүхий эдийн хэрэгцээ бүрэн арилна","Тээвэр, хөдөлмөр огт шаардахгүй","Бүтээгдэхүүний үнэ үргэлж буурна"],0],
+["Бүлэг 6. Аж үйлдвэр","Эрчим хүчний үйлдвэрлэл","Дулааны цахилгаан станцын үйлдвэрлэлд түлшний нийлүүлэлт тасалдах нь юунд шууд нөлөөлөх вэ?",["Цахилгаан, дулаан үйлдвэрлэлийн тасралтгүй байдалд","Хүн амын насны бүтцэд","Тариалангийн газрын хэлбэрт","Аялал жуулчлалын улиралд"],0],
+["Бүлэг 6. Аж үйлдвэр","Хүнсний үйлдвэр","Сүү боловсруулах үйлдвэрийг сүүний ферм, хэрэглэгчийн зах зээлтэй ойр байрлуулах нь ямар давуу талтай вэ?",["Түүхий эд муудах эрсдэл, тээврийн зардлыг бууруулах","Түүхий эдийг хадгалах шаардлагыг нэмэгдүүлэх","Үйлдвэрлэлийн бүх зардлыг арилгах","Зөвхөн экспорт хийх боломжтой болгох"],0],
+["Бүлэг 6. Аж үйлдвэр","Хөнгөн үйлдвэр","Нэхмэл, оёдлын үйлдвэрийг хөнгөн үйлдвэрт хамруулдгийн гол шалтгаан аль вэ?",["Хэрэглээний бараа, хувцас зэрэг бүтээгдэхүүн үйлдвэрлэдэг","Зөвхөн ашигт малтмал олборлодог","Зөвхөн цахилгаан үйлдвэрлэдэг","Зам, гүүр барьдаг"],0],
+["Бүлэг 6. Аж үйлдвэр","Үйлдвэрлэлийн төрөлжилт","Нэг төрлийн уул уурхайн бүтээгдэхүүнээс хэт хамааралтай орон нутгийн эдийн засгийг тогтвортой болгоход аль бодлого илүү тохирох вэ?",["Боловсруулах үйлдвэр, үйлчилгээ болон бусад салбарыг хөгжүүлэх","Бусад бүх салбарыг зогсоох","Зөвхөн нэг бүтээгдэхүүний экспортыг нэмэх","Ажиллах хүчний ур чадварыг хөгжүүлэхгүй байх"],0],
+["Бүлэг 7. Дэд бүтэц","Тээврийн сүлжээ","Алслагдсан сумын бүтээгдэхүүнийг томоохон зах зээлд хүргэхэд замын чанар сайжрах нь ямар үр дагавартай вэ?",["Тээврийн хугацаа, зардал буурч зах зээлд хүрэх боломж нэмэгдэнэ","Бүтээгдэхүүний эрэлт заавал алга болно","Үйлдвэрлэл автоматаар зогсоно","Хүн амын тоо шууд хоёр дахин өснө"],0],
+["Бүлэг 7. Дэд бүтэц","Төмөр замын тээвэр","Их хэмжээний нүүрс, хүдэр зэрэг овор ихтэй ачааг хол зайд тээвэрлэхэд төмөр замын давуу тал юу вэ?",["Нэг удаад их хэмжээний ачааг харьцангуй үр ашигтай тээвэрлэх","Зөвхөн нэг зорчигч тээвэрлэх","Цаг агаарын нөлөөг бүрэн арилгах","Замын дэд бүтэц огт шаардахгүй"],0],
+["Бүлэг 7. Дэд бүтэц","Дэд бүтцийн уялдаа","Цахилгаан, зам, харилцаа холбоо зэрэг дэд бүтэц сул байвал үйлдвэр хөгжихөд яагаад хүндрэлтэй вэ?",["Үйлдвэрлэл, тээвэр, мэдээллийн тасралтгүй ажиллагаа алдагдаж болно","Түүхий эд өөрөө бий болно","Зах зээлийн хэрэгцээ бүрэн арилна","Ажиллах хүч шаардлагагүй болно"],0],
+["Бүлэг 7. Дэд бүтэц","Үйлчилгээний салбар","Боловсрол, эрүүл мэнд, худалдааны үйлчилгээ өргөжих нь орон нутгийн хөгжилд ямар нөлөөтэй вэ?",["Хүний хөгжил, амьдралын чанар болон ажлын байрыг дэмжинэ","Зөвхөн олборлох үйлдвэрлэлийг нэмэгдүүлнэ","Байгалийн нөөцийг автоматаар нөхөн сэргээнэ","Тээврийн хэрэгцээг бүрэн арилгана"],0],
+["Бүлэг 7. Дэд бүтэц","Аялал жуулчлалын үр нөлөө","Жуулчид орон нутгийн зочид буудал, хоол, гар урлалын үйлчилгээг ашиглавал ямар үр нөлөө үүсэх вэ?",["Орлого орон нутгийн олон салбарт дамжин нэмэгдэх боломжтой","Зөвхөн гадаадын компани ашиг хүртэнэ","Орон нутгийн ажлын байр заавал буурна","Байгаль орчинд нөлөө огт гарахгүй"],0],
+["Бүлэг 7. Дэд бүтэц","Аялал жуулчлалын даац","Байгалийн үзэсгэлэнт газарт жуулчдын тоо даацаас хэтэрвэл ямар асуудал үүсэж болох вэ?",["Хог хаягдал, хөрсний элэгдэл, экосистемийн дарамт нэмэгдэх","Байгалийн нөөц хязгааргүй болох","Усны хэрэглээ тэг болох","Амьтан ургамлын амьдрах орчин тэлэх"],0],
+["Бүлэг 7. Дэд бүтэц","Логистик","Тээвэр, агуулах, түгээлтийг уялдуулан зохион байгуулах үйл ажиллагааг юу гэж нэрлэх вэ?",["Логистик","Усжуулалт","Ойжуулалт","Хотжилт"],0],
+["Бүлэг 8. Бүс нутаг","Бүс нутгийн ялгаа","Хоёр бүсийн эдийн засгийн мэргэшил өөр байгааг тайлбарлахад аль хүчин зүйлсийг хамтад нь судлах нь зөв бэ?",["Байгалийн нөхцөл, нөөц, хүн ам, зах зээл, дэд бүтэц","Зөвхөн бүсийн нэр","Зөвхөн газрын зураг дээрх өнгө","Зөвхөн нэг жилийн цаг агаар"],0],
+["Бүлэг 8. Бүс нутаг","Бүс нутгийн мэргэшил","Мал аж ахуй давамгай бүсэд боловсруулах үйлдвэр хөгжүүлэхэд ямар чиглэл тохиромжтой вэ?",["Мах, сүү, ноос ноолуур боловсруулах","Далайн загас агнуур","Хөлөг онгоц угсрах","Кофены тариаланг голлон хөгжүүлэх"],0],
+["Бүлэг 8. Бүс нутаг","Байгаль орчны бохирдол","Уул уурхайн үйл ажиллагааны дараа эвдэрсэн газрыг нөхөн сэргээхгүй орхивол ямар эрсдэлтэй вэ?",["Хөрсний доройтол, тоосжилт, усны бохирдол нэмэгдэх","Хөрс автоматаар үржил шимтэй болох","Усны нөөц заавал нэмэгдэх","Биологийн олон янз байдал өсөх"],0],
+["Бүлэг 8. Бүс нутаг","Тогтвортой хөгжил","Орон нутаг ажлын байр нэмэгдүүлэхийн зэрэгцээ ус, бэлчээрийн нөөцөө хамгаалахыг зорьж байвал ямар зарчим баримталж байна вэ?",["Тогтвортой хөгжил","Зөвхөн богино хугацааны ашиг","Нөөцийг хязгааргүй ашиглах","Бүс нутгийн ялгааг үл тоомсорлох"],0],
+["Бүлэг 8. Бүс нутаг","Эдийн засгийн төрөлжилт","Ган гачигт өртөмтгий бүс нутаг зөвхөн газар тариаланд түшиглэдэг бол эрсдэлийг бууруулах хамгийн оновчтой арга аль вэ?",["Усны хэмнэлттэй технологи нэвтрүүлж, орлогын эх үүсвэрийг төрөлжүүлэх","Бүх төрлийн үйлдвэрлэлийг зогсоох","Усны хэрэглээг хяналтгүй нэмэх","Нэг ургамлыг бүх талбайд тарих"],0]
+];
+
+const TEACHER_CODE = "GEO201003";
+const SUPABASE_URL = "https://vnhsjmwldleukqoimtdx.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_BmXx6cxK8gLuJchOI3cSfg_7UrvWE8U";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let player={name:"",group:""}, index=0, score=0, time=600, timer=null, locked=false, answersLog=[], sessionPoll=null;
+const $=id=>document.getElementById(id);
+function showOnly(id){["start","teacherLogin","teacherDashboard","game","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function clock(){const m=Math.floor(time/60),s=time%60;$("clock").textContent=`${m}:${String(s).padStart(2,"0")}`;}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function getSession(){
+ const {data,error}=await db.from("geo_quest_session").select("is_active").eq("id",1).maybeSingle();
+ if(error) throw error;
+ return !!(data&&data.is_active);
+}
+async function refreshSession(){
+ try{
+  const active=await getSession();
+  $("sessionStatus").textContent=active?"🟢 Багш тоглоомыг эхлүүлсэн. Та нэвтэрч болно.":"Багш тоглоомыг эхлүүлэхийг хүлээж байна...";
+  $("studentLogin").classList.toggle("hidden",!active);
+  $("connectionNote").textContent=active?"Тоглоом нээлттэй. Нэр, ангиа бичээд оролцоорой.":"Багш эхлүүлсний дараа сурагчдын нэвтрэх хэсэг нээгдэнэ.";
+  $("teacherSessionStatus").textContent=active?"🟢 Тоглоом идэвхтэй байна. Сурагчид нэвтэрч болно.":"⏸ Тоглоом одоогоор эхлээгүй байна.";
+ }catch(e){
+  $("sessionStatus").textContent="Сервертэй холбогдож чадсангүй. Багшаас мэдэгдэнэ үү.";
+  $("connectionNote").textContent="Supabase хүснэгтийн тохиргоог шалгах шаардлагатай.";
+ }
+}
+async function setSession(active){
+ const {error}=await db.from("geo_quest_session").upsert({id:1,is_active:active,updated_at:new Date().toISOString()},{onConflict:"id"});
+ if(error)throw error;
+ await refreshSession();
+ $("teacherRankStatus").textContent=active?"Тоглоом эхэллээ. Сурагчид өөрийн утсаар нэвтэрнэ.":"Тоглоом зогслоо.";
+}
+function start(){
+ const name=$("nameInput").value.trim(), group=$("classInput").value.trim().toUpperCase();
+ if(!name||!group){$("connectionNote").textContent="Нэр болон анги, бүлгээ хоёуланг нь бичээрэй.";return;}
+ player={name,group};index=0;score=0;time=600;answersLog=[];clock();showOnly("game");render();
+ timer=setInterval(()=>{time--;clock();if(time<=0)finish(true)},1000);
+}
+function render(){
+ locked=false;const q=questions[index];
+ $("count").textContent=`Асуулт ${index+1} / ${questions.length}`;$("points").textContent=`⭐ ${score} оноо`;
+ $("progress").style.width=`${index/questions.length*100}%`;$("chapter").textContent=q[0];$("topic").textContent="Сэдэв: "+q[1];$("question").textContent=q[2];$("feedback").textContent="";$("nextBtn").disabled=true;
+ $("nextBtn").textContent=index===questions.length-1?"Үр дүн харах 🏁":"Дараагийнх →";$("answers").innerHTML="";
+ q[3].forEach((a,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+". "+a;b.onclick=()=>choose(i);$("answers").appendChild(b);});
+}
+function choose(i){
+ if(locked)return;locked=true;const q=questions[index],ok=i===q[4];if(ok)score++;
+ answersLog.push({q:q[2],chosen:q[3][i],correct:q[3][q[4]],ok});
+ [...$("answers").children].forEach((b,j)=>{b.disabled=true;if(j===q[4])b.classList.add("correct");if(j===i&&!ok)b.classList.add("wrong");});
+ $("feedback").textContent=ok?"✨ Зөв байна! +1 оноо":"💡 Зөв хариулт: "+q[3][q[4]];
+ $("points").textContent=`⭐ ${score} оноо`;$("nextBtn").disabled=false;
+}
+function next(){if(!locked)return;index++;if(index>=questions.length)finish(false);else render();}
+async function submitScore(){
+ try{
+  const {data:old,error:readError}=await db.from("geo_quest_scores").select("score").eq("player_name",player.name).eq("class_group",player.group).maybeSingle();
+  if(readError)throw readError;
+  if(!old||score>old.score){
+   const {error}=await db.from("geo_quest_scores").upsert({player_name:player.name,class_group:player.group,score,total_questions:questions.length},{onConflict:"player_name,class_group"});
+   if(error)throw error;
+  }
+  $("rankStatus").textContent="Оноо амжилттай хадгалагдлаа.";
+  await loadLeaderboard("leaderboard","rankStatus");
+ }catch(e){$("rankStatus").textContent="Оноо хадгалагдсангүй. Багшид мэдэгдэнэ үү.";}
+}
+async function loadLeaderboard(targetId,statusId){
+ try{
+  const {data,error}=await db.from("geo_quest_scores").select("player_name,class_group,score").order("score",{ascending:false}).order("player_name",{ascending:true}).limit(100);
+  if(error)throw error;
+  const html=!data.length?'<p class="status">Одоогоор оноо бүртгэгдээгүй байна.</p>':
+   '<div class="rankrow rankhead"><span>БАЙР</span><span>НЭР</span><span>АНГИ</span><span>ОНОО</span></div>'+
+   data.map((p,i)=>`<div class="rankrow"><b>${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</b><span>${escapeText(p.player_name)}</span><span>${escapeText(p.class_group)}</span><b>${p.score}/${questions.length}</b></div>`).join("");
+  $(targetId).innerHTML=html;$(statusId).textContent="Ранк шинэчлэгдлээ.";
+ }catch(e){$(statusId).textContent="Ранк татаж чадсангүй. Supabase хүснэгт, эрхийн тохиргоог шалгана уу.";}
+}
+function openTeacherLogin(){showOnly("teacherLogin");$("teacherCodeInput").value="";$("teacherLoginStatus").textContent="";}
+function teacherLogin(){
+ if($("teacherCodeInput").value.trim()===TEACHER_CODE){showOnly("teacherDashboard");refreshSession();loadLeaderboard("teacherLeaderboard","teacherRankStatus");}
+ else $("teacherLoginStatus").textContent="Код буруу байна. Дахин шалгаарай.";
+}
+function teacherLogout(){showOnly("start");}
+async function finish(timeout){
+ clearInterval(timer);showOnly("result");$("finalScore").textContent=`${score} / ${questions.length}`;$("progress").style.width="100%";
+ let title,emoji;if(score>=22){title="Гайхалтай! Жинхэнэ мэдлэгийн аварга!";emoji="🏆";}else if(score>=17){title="Маш сайн ажиллалаа!";emoji="🌟";}else if(score>=12){title="Сайн байна! Дахиад жаахан давтаарай.";emoji="👏";}else{title="Дахин оролдоод үзээрэй!";emoji="🌱";}
+ $("resultTitle").textContent=title;$("resultEmoji").textContent=emoji;
+ $("resultText").textContent=(timeout?"Хугацаа дууслаа. ":"Тоглоом дууслаа. ")+`${player.group} бүлгийн ${player.name}, чи ${questions.length} асуултаас ${score}-д зөв хариуллаа.`;
+ $("review").innerHTML="<h3>Хариултын тойм</h3>"+answersLog.map((a,i)=>`<div><b>${i+1}. ${a.q}</b>${a.ok?"✅ Зөв":"❌ Чиний хариулт: "+escapeText(a.chosen)+"<br>Зөв хариулт: "+escapeText(a.correct)}</div>`).join("");
+ await submitScore();
+}
+$("startBtn").onclick=start;$("nextBtn").onclick=next;$("teacherOpenBtn").onclick=openTeacherLogin;
+$("teacherBackBtn").onclick=()=>showOnly("start");$("teacherLoginBtn").onclick=teacherLogin;
+$("teacherCodeInput").addEventListener("keydown",e=>{if(e.key==="Enter")teacherLogin();});
+$("teacherLogoutBtn").onclick=teacherLogout;
+$("teacherStartBtn").onclick=async()=>{try{await setSession(true);}catch(e){$("teacherRankStatus").textContent="Тоглоом эхлүүлж чадсангүй. SQL тохиргоог шалгана уу.";}};
+$("teacherStopBtn").onclick=async()=>{try{await setSession(false);}catch(e){$("teacherRankStatus").textContent="Тоглоом зогсоож чадсангүй.";}};
+$("teacherRefreshBtn").onclick=()=>loadLeaderboard("teacherLeaderboard","teacherRankStatus");
+refreshSession();sessionPoll=setInterval(refreshSession,4000);
+</script>
+</body>
+</html>
